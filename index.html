@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRIAN WEBSITE - eFootball News</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.6);
+    }
+    h1 { margin: 0; }
+    .news-section {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: rgba(0,0,0,0.7);
+      border-radius: 10px;
+    }
+    .news-grid {
+      display: grid;
+      gap: 15px;
+    }
+    .news-card {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform .3s;
+    }
+    .news-card:hover {
+      transform: translateY(-5px);
+    }
+    .news-date {
+      font-size: 0.8rem;
+      color: #ccc;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,0,0,0.8);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+    .modal-content {
+      background: rgba(0,0,0,0.95);
+      padding:20px;
+      border-radius:10px;
+      max-width: 90%;
+      max-height: 90%;
+      overflow:auto;
+      color:white;
+      text-align:center;
+    }
+    .close-btn {
+      position:absolute;
+      top:15px; right:15px;
+      font-size:30px;
+      cursor:pointer;
+      color:white;
+    }
+    video, iframe {
+      max-width: 100%;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BRIAN WEBSITE</h1>
+    <p>Your Ultimate Source for eFootball News & Messi Updates</p>
+  </header>
+
+  <section class="news-section">
+    <h2>Latest News</h2>
+    <div class="news-grid" id="newsGrid">
+      <p>⏳ Loading news from Firebase...</p>
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content" id="modalContent">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // Firebase Config (hii ni yako tayari)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA0dG-HsTtncWKR4Ut2hifsJ7sEAIOV9s8",
+      authDomain: "brian-s-website.firebaseapp.com",
+      projectId: "brian-s-website",
+      storageBucket: "brian-s-website.appspot.com",
+      messagingSenderId: "1096905158653",
+      appId: "1:1096905158653:web:37b6453f32886322753394"
+    };
+
+    // Init Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Load News Real-time
+    const newsGrid = document.getElementById("newsGrid");
+    onSnapshot(collection(db, "news"), (snapshot) => {
+      newsGrid.innerHTML = "";
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        const card = document.createElement("div");
+        card.classList.add("news-card");
+        card.innerHTML = `
+          <h3>${data.title}</h3>
+          <p>${data.description}</p>
+          <p class="news-date">${data.date}</p>
+        `;
+        card.onclick = () => openModal(data);
+        newsGrid.appendChild(card);
+      });
+    });
+
+    // Modal Functions
+    function openModal(data) {
+      const modal = document.getElementById("modal");
+      const modalContent = document.getElementById("modalContent");
+      modal.style.display = "flex";
+      modalContent.innerHTML = `
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2>${data.title}</h2>
+        <p>${data.description}</p>
+      `;
+      if (data.type === "video" && data.videoUrl) {
+        modalContent.innerHTML += `
+          <video controls>
+            <source src="${data.videoUrl}" type="video/mp4">
+          </video>
+        `;
+      }
+      if (data.type === "messihistory" && data.videos) {
+        data.videos.forEach(url => {
+          modalContent.innerHTML += `
+            <iframe width="100%" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>
+          `;
+        });
+      }
+    }
+    window.closeModal = function() {
+      document.getElementById("modal").style.display = "none";
+      const video = document.querySelector("#modal video");
+      if (video) video.pause();
+    };
+
+    // Welcome Alert
+    window.onload = function() {
+      alert("🎉 Umepokea upendeleo kwa kuchagua website yetu. Asante sana 🙏");
+    };
+  </script>
+</body>
+</html>
